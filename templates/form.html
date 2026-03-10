@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Depresyon Testi (GDS + MADRS)</title>
+    <style>
+        /* Sayfa genel stil ayarları */
+        body { font-family: sans-serif; background: #f0f0f0; padding: 30px; }
+        /* Formun bulunduğu kutu */
+        .container { background: white; padding: 20px; border-radius: 10px; max-width: 800px; margin: auto; }
+        /* Etiketler için stil */
+        label { display: block; margin-top: 10px; font-weight: bold; }
+        /* Form elemanlarının genişliği ve iç boşlukları */
+        select, input[type="number"], input[type="file"] { width: 100%; padding: 6px; }
+        /* Buton stili */
+        button { margin-top: 20px; padding: 10px 20px; background: #3498db; color: white; border: none; cursor: pointer; }
+        /* Başlıkların üst boşluğu */
+        h2 { margin-top: 40px; }
+        /* MADRS soruları arası boşluk */
+        .madrs-question { margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- MRI Görüntüsü yükleme alanı -->
+    <h2>1. MRI Görüntüsü Yükle:</h2>
+    <!-- Formun başlangıcı: Veriler /hesapla endpointine POST metodu ile gönderilecek, dosya yükleme aktif -->
+    <form action="/hesapla" method="post" enctype="multipart/form-data">
+        <!-- MRI dosyası yükleme inputu, sadece resim dosyası kabul edilir, zorunlu alan -->
+        <input type="file" name="mri" accept="image/*" required>
+
+        <!-- GDS Testi başlığı ve açıklaması -->
+        <h2>GDS Testi (Evet = 1, Hayır = 0)</h2>
+
+        <!--
+        Burada Jinja2 (Flask şablon motoru) kullanılıyor.
+        GDS test soruları bir liste olarak tanımlanıyor ve döngü ile formda gösteriliyor.
+        -->
+        {% set gds_sorular = [
+            "Hayatınızdan temelde memnun musunuz?",
+            "Aktiviteler ve ilgi alanlarınızın çoğunu kayıp mı ettiniz?",
+            "Hayatınızın boş olduğunu mu düşünüyorsunuz?",
+            "Sık sık sıkılıyor musunuz?",
+            "Çoğu zaman neşeli misiniz?",
+            "Başınıza kötü bir şey gelmesinden mi korkuyorsunuz?",
+            "Çoğu zaman mutlu hissediyor musunuz?",
+            "Kendinizi sık sık çaresiz hissediyor musunuz?",
+            "Dışarı çıkıp yeni şeyler yapmaktansa evde kalmayı mı tercih edersiniz?",
+            "Çoğu insandan daha fazla hafıza sorunu yaşadığınızı mı düşünüyorsunuz?",
+            "Şu anda hayatta olmanın harika olduğunu düşünüyor musun?",
+            "Şu anki halinizle kendinizi değersiz mi hissediyorsunuz?",
+            "Kendinizi enerjik hissediyor musunuz?",
+            "Durumunuzun umutsuz olduğunu mu düşünüyorsunuz?",
+            "Çoğu insanın sizden daha iyi durumda olduğunu düşünüyor musunuz?"
+        ] %}
+        <!-- GDS soruları için döngü, her soru için label ve select input oluşturulur -->
+        {% for i in range(0,15) %}
+            <label>{{ gds_sorular[i] }}</label>
+            <select name="gds_{{ i+1 }}">
+                <option value="evet">Evet</option>
+                <option value="hayır">Hayır</option>
+            </select>
+        {% endfor %}
+
+        <!-- MADRS Testi başlığı -->
+        <h2>MADRS Testi (0 - 6 arası puan veriniz)</h2>
+
+        <!-- MADRS soruları listesi, yine Jinja2 ile -->
+        {% set madrs_sorular = [
+            "I. GÖRÜNEN KEDER: Duruş, konuşma ve yüz ifadesine yansıyan keder derecesi",
+            "II. İFADE EDİLEN KEDER: Çökkün duygu durumu yoğunluğu ve süresi",
+            "III. İÇSEL GERGİNLİK: Zihinsel gerginlik ve huzursuzluk derecesi",
+            "IV. UYKUDA AZALMA: Uyku süresi ve kalitesindeki azalma",
+            "V. İŞTAH AZALMASI: Yemeğe karşı istek kaybı",
+            "VI. DİKKATİNİ TOPLAMAKTA GÜÇLÜK: Düşünceleri toplama ve sürdürme zorluğu",
+            "VII. BİTKİNLİK/YORGUNLUK: İşlere başlama veya devam ettirmede güçlük",
+            "VIII. HİSSEDEMEME: Çevreye ve normalde haz veren şeylere ilginin azalması",
+            "IX. KÖTÜMSER DÜŞÜNCELER: Suçluluk, kendini kınama ve yıkılmışlık duyguları",
+            "X. İNTİHAR DÜŞÜNCELERİ: Hayatın yaşanmaya değer olmadığına dair düşünceler"
+        ] %}
+        <!-- MADRS soruları için döngü, her soru için label ve number input oluşturulur -->
+        {% for i in range(0,10) %}
+            <label class="madrs-question">{{ madrs_sorular[i] }}</label>
+            <input type="number" name="madrs_{{ i+1 }}" min="0" max="6" required />
+        {% endfor %}
+
+        <!-- Formu gönderme butonu -->
+        <button type="submit">Hesapla</button>
+    </form>
+</div>
+</body>
+</html>
